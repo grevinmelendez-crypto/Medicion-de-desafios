@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medidor Pro de Desafíos Diarios</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --primary: #1f3c88;
+      --primary-2: #2f5fd0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe3f0;
+      --shadow: 0 10px 30px rgba(31, 60, 136, 0.12);
+      --danger: #dc2626;
+      --warning: #f59e0b;
+      --success: #16a34a;
+      --success-soft: #eaf8ef;
+      --warning-soft: #fff6e5;
+      --danger-soft: #feecec;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eef3ff 0%, var(--bg) 100%);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: white;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .input, .button {
+      height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    .input {
+      padding: 0 14px;
+      background: white;
+      color: var(--text);
+    }
+
+    .button {
+      padding: 0 18px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .button-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .button-secondary {
+      background: white;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .grid-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-title {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .summary-value {
+      font-size: 30px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .summary-note {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: white;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--primary);
+    }
+
+    .status-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .status-danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .status-warning {
+      color: #a16207;
+      background: var(--warning-soft);
+    }
+
+    .status-success {
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 950px;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #eef2f7;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fbff;
+      color: var(--primary);
+      font-size: 14px;
+    }
+
+    td:first-child, th:first-child {
+      text-align: left;
+      padding-left: 20px;
+    }
+
+    .number-input {
+      width: 100px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .number-input:focus,
+    .input:focus {
+      border-color: var(--primary-2);
+      box-shadow: 0 0 0 3px rgba(47, 95, 208, 0.12);
+    }
+
+    .percent-badge {
+      display: inline-block;
+      min-width: 78px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+
+    .progress-cell {
+      min-width: 220px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      background: #e8eef8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      .grid-summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 14px;
+      }
+
+      .hero h1 {
+        font-size: 26px;
+      }
+
+      .grid-summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>🚀 Medidor Pro de Desafíos Diarios</h1>
+      <p>Controla tus metas, revisa el porcentaje de cumplimiento en tiempo real y monitorea coberturas y ventas con un diseño más profesional.</p>
+    </section>
+
+    <div class="toolbar">
+      <input class="input" type="text" id="ruta" placeholder="Escribe el número de ruta" />
+      <button class="button button-primary" onclick="enviarDatos()">Enviar</button>
+      <button class="button button-secondary" onclick="limpiarDatos()">Limpiar</button>
+    </div>
+
+    <section class="grid-summary">
+      <div class="card">
+        <div class="summary-title">Coberturas</div>
+        <div class="summary-value" id="resumenCoberturas">0.0%</div>
+        <div class="summary-note">Venus + Best + Innovación</div>
+      </div>
+      <div class="card">
+        <div class="summary-title">Ventas</div>
+        <div class="summary-value" id="resumenVentas">0.0%</div>
+        <div class="summary-note">Café + Representadas</div>
+      </div>
+      <div class="card">
+        <div class="summary-title">Promedio general</div>
+        <div class="summary-value" id="resumenGeneral">0.0%</div>
+        <div class="summary-note">Promedio de todos los desafíos</div>
+      </div>
+      <div class="card">
+        <div class="summary-title">Estado</div>
+        <div class="summary-value" id="mensajePrincipal">Pendiente</div>
+        <div class="summary-note">Se actualiza automáticamente</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Detalle de medición</h2>
+        <div id="estadoGlobal" class="status-pill status-danger">Sin avance</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Necesidad diaria</th>
+              <th>Real diario</th>
+              <th>% Alcance</th>
+              <th>Progreso</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Desafío diario café</td>
+              <td><input class="number-input" type="number" min="0" id="metaCafe" oninput="calcularTodo()" /></td>
+              <td><input class="number-input" type="number" min="0" id="realCafe" oninput="calcularTodo()" /></td>
+              <td><span class="percent-badge" id="pCafe">0.0%</span></td>
+              <td class="progress-cell">
+                <div class="progress"><div class="progress-bar" id="barCafe"></div></div>
+              </td>
+            </tr>
+            <tr>
+              <td>Desafío diario representadas</td>
+              <td><input class="number-input" type="number" min="0" id="metaRep" oninput="calcularTodo()" /></td>
+              <td><input class="number-input" type="number" min="0" id="realRep" oninput="calcularTodo()" /></td>
+              <td><span class="percent-badge" id="pRep">0.0%</span></td>
+              <td class="progress-cell">
+                <div class="progress"><div class="progress-bar" id="barRep"></div></div>
+              </td>
+            </tr>
+            <tr>
+              <td>Desafío coberturas Venus</td>
+              <td><input class="number-input" type="number" min="0" id="metaVenus" oninput="calcularTodo()" /></td>
+              <td><input class="number-input" type="number" min="0" id="realVenus" oninput="calcularTodo()" /></td>
+              <td><span class="percent-badge" id="pVenus">0.0%</span></td>
+              <td class="progress-cell">
+                <div class="progress"><div class="progress-bar" id="barVenus"></div></div>
+              </td>
+            </tr>
+            <tr>
+              <td>Desafío coberturas Best</td>
+              <td><input class="number-input" type="number" min="0" id="metaBest" oninput="calcularTodo()" /></td>
+              <td><input class="number-input" type="number" min="0" id="realBest" oninput="calcularTodo()" /></td>
+              <td><span class="percent-badge" id="pBest">0.0%</span></td>
+              <td class="progress-cell">
+                <div class="progress"><div class="progress-bar" id="barBest"></div></div>
+              </td>
+            </tr>
+            <tr>
+              <td>Desafío coberturas Innovación</td>
+              <td><input class="number-input" type="number" min="0" id="metaInn" oninput="calcularTodo()" /></td>
+              <td><input class="number-input" type="number" min="0" id="realInn" oninput="calcularTodo()" /></td>
+              <td><span class="percent-badge" id="pInn">0.0%</span></td>
+              <td class="progress-cell">
+                <div class="progress"><div class="progress-bar" id="barInn"></div></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      Los datos se guardan automáticamente en tu navegador.
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'medidor_desafios_pro';
+
+    function getValue(id) {
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function calculatePercent(meta, real) {
+      if (meta <= 0) return 0;
+      return (real / meta) * 100;
+    }
+
+    function getStatus(percent) {
+      if (percent >= 100) {
+        return {
+          text: 'Cumplido',
+          bg: 'var(--success-soft)',
+          color: 'var(--success)',
+          bar: 'var(--success)'
+        };
+      }
+      if (percent >= 70) {
+        return {
+          text: 'En progreso',
+          bg: 'var(--warning-soft)',
+          color: '#a16207',
+          bar: 'var(--warning)'
+        };
+      }
+      return {
+        text: 'Bajo',
+        bg: 'var(--danger-soft)',
+        color: 'var(--danger)',
+        bar: 'var(--danger)'
+      };
+    }
+
+    function updatePercent(id, value) {
+      const element = document.getElementById(id);
+      const status = getStatus(value);
+      element.textContent = value.toFixed(1) + '%';
+      element.style.background = status.bg;
+      element.style.color = status.color;
+    }
+
+    function updateBar(id, value) {
+      const bar = document.getElementById(id);
+      const status = getStatus(value);
+      bar.style.width = Math.min(value, 100) + '%';
+      bar.style.background = status.bar;
+    }
+
+    function saveData() {
+      const data = {
+        ruta: document.getElementById('ruta').value,
+        metaCafe: document.getElementById('metaCafe').value,
+        realCafe: document.getElementById('realCafe').value,
+        metaRep: document.getElementById('metaRep').value,
+        realRep: document.getElementById('realRep').value,
+        metaVenus: document.getElementById('metaVenus').value,
+        realVenus: document.getElementById('realVenus').value,
+        metaBest: document.getElementById('metaBest').value,
+        realBest: document.getElementById('realBest').value,
+        metaInn: document.getElementById('metaInn').value,
+        realInn: document.getElementById('realInn').value
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+
+      const data = JSON.parse(saved);
+      Object.keys(data).forEach((key) => {
+        const input = document.getElementById(key);
+        if (input) input.value = data[key];
+      });
+    }
+
+    function updateGlobalStatus(percent) {
+      const pill = document.getElementById('estadoGlobal');
+      const main = document.getElementById('mensajePrincipal');
+      const status = getStatus(percent);
+
+      pill.textContent = status.text;
+      pill.className = 'status-pill ' + (percent >= 100 ? 'status-success' : percent >= 70 ? 'status-warning' : 'status-danger');
+      main.textContent = status.text;
+    }
+
+    function calcularTodo() {
+      const mCafe = getValue('metaCafe');
+      const rCafe = getValue('realCafe');
+      const mRep = getValue('metaRep');
+      const rRep = getValue('realRep');
+      const mVenus = getValue('metaVenus');
+      const rVenus = getValue('realVenus');
+      const mBest = getValue('metaBest');
+      const rBest = getValue('realBest');
+      const mInn = getValue('metaInn');
+      const rInn = getValue('realInn');
+
+      const pCafe = calculatePercent(mCafe, rCafe);
+      const pRep = calculatePercent(mRep, rRep);
+      const pVenus = calculatePercent(mVenus, rVenus);
+      const pBest = calculatePercent(mBest, rBest);
+      const pInn = calculatePercent(mInn, rInn);
+
+      updatePercent('pCafe', pCafe);
+      updatePercent('pRep', pRep);
+      updatePercent('pVenus', pVenus);
+      updatePercent('pBest', pBest);
+      updatePercent('pInn', pInn);
+
+      updateBar('barCafe', pCafe);
+      updateBar('barRep', pRep);
+      updateBar('barVenus', pVenus);
+      updateBar('barBest', pBest);
+      updateBar('barInn', pInn);
+
+      const metaCob = mVenus + mBest + mInn;
+      const realCob = rVenus + rBest + rInn;
+      const pCob = calculatePercent(metaCob, realCob);
+
+      const metaVentas = mCafe + mRep;
+      const realVentas = rCafe + rRep;
+      const pVentas = calculatePercent(metaVentas, realVentas);
+
+      const porcentajes = [pCafe, pRep, pVenus, pBest, pInn];
+      const pGeneral = porcentajes.reduce((sum, item) => sum + item, 0) / porcentajes.length;
+
+      document.getElementById('resumenCoberturas').textContent = pCob.toFixed(1) + '%';
+      document.getElementById('resumenVentas').textContent = pVentas.toFixed(1) + '%';
+      document.getElementById('resumenGeneral').textContent = pGeneral.toFixed(1) + '%';
+
+      updateGlobalStatus(pGeneral);
+      saveData();
+    }
+
+    function limpiarDatos() {
+      const ids = ['ruta', 'metaCafe', 'realCafe', 'metaRep', 'realRep', 'metaVenus', 'realVenus', 'metaBest', 'realBest', 'metaInn', 'realInn'];
+      ids.forEach(id => document.getElementById(id).value = '');
+      localStorage.removeItem(STORAGE_KEY);
+      calcularTodo();
+    }
+
+    function enviarDatos() {
+      const ruta = document.getElementById('ruta').value.trim();
+      if (!ruta) {
+        alert('Por favor, escribe el número de ruta.');
+        return;
+      }
+
+      alert('Datos listos para enviar. Ruta: ' + ruta);
+    }
+
+    loadData();
+    calcularTodo();
+  </script>
+</body>
+</html>
